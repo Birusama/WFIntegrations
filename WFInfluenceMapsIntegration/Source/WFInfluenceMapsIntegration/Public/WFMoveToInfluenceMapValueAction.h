@@ -18,7 +18,7 @@ struct FPathFollowingResult;
  * so choosing a low-danger destination does not make the route avoid danger.
  */
 UCLASS(Blueprintable, BlueprintType)
-class WFINTEGRATIONS_API UWFMoveToInfluenceMapValueAction : public UWFAction
+class WFINFLUENCEMAPSINTEGRATION_API UWFMoveToInfluenceMapValueAction : public UWFAction
 {
     GENERATED_BODY()
 public:

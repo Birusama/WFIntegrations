@@ -1,6 +1,5 @@
 // Copyright NoOpArmy 2026
 #include "WFInfluenceMoveTestTypes.h"
-#include "WFIntegrationsTestTypes.h"
 #include "WFMoveToInfluenceMapValueAction.h"
 #include "WFInfluenceMapsSubsystem.h"
 #include "WFBrainComponent.h"
@@ -15,6 +14,8 @@
 #include "GameFramework/Character.h"
 #include "NavigationSystem.h"
 #include "Misc/AutomationTest.h"
+#include "UObject/SoftObjectPath.h"
+#include "UObject/UnrealType.h"
 #include <limits>
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -54,9 +55,12 @@ BEGIN_DEFINE_SPEC(FWFInfluenceMoveSpec, "AI.WiseFeline.Integrations.InfluenceMov
     {
         auto* Data = NewObject<UBlackboardData>(World);
         FBlackboardEntry Key;
-        Key.EntryName = TEXT("Center");
-        Key.KeyType = NewObject<UBlackboardKeyType_Vector>(Data);
-        Data->Keys.Add(Key);
+        for (const FName Name : {FName(TEXT("Center")), FName(TEXT("Result"))})
+        {
+            Key.EntryName = Name;
+            Key.KeyType = NewObject<UBlackboardKeyType_Vector>(Data);
+            Data->Keys.Add(Key);
+        }
         UBlackboardComponent* Blackboard = nullptr;
         if (!TestTrue(TEXT("Controller blackboard initialized"), Controller->UseBlackboard(Data, Blackboard))) return nullptr;
         return Blackboard;
@@ -141,6 +145,53 @@ void FWFInfluenceMoveSpec::Define()
         }
         World = nullptr;
         GameInstance = nullptr;
+    });
+
+    It("scores influence searches safely with missing owners or blackboards", [this]()
+    {
+        if (!bReady) return;
+        auto* Blackboard = AddBlackboard();
+        if (!Blackboard) return;
+        auto* Influence = NewObject<UWFInfluenceMapConsideration>(Brain);
+        Influence->Initialize(Brain, Pawn, Controller);
+        Influence->OnBeginPlay();
+        Influence->MapName = Map->MapName;
+        Influence->SearchCondition = ESearchCondition::Equal;
+        Influence->SearchValue = 10;
+        Influence->SearchRadius = 5;
+        Influence->SearchMode = EWFInfluenceMapSearchMode::HighestValue;
+        Influence->KeyNameForResult = TEXT("Result");
+        TestEqual(TEXT("Controller blackboard receives search"), Influence->GetValue(nullptr), 1.0f);
+        TestTrue(TEXT("Result was published"), Blackboard->IsVectorValueSet(TEXT("Result")));
+
+        auto* NoBoard = World->SpawnActor<AActor>(Pawn->GetActorLocation(), FRotator::ZeroRotator);
+        Influence->Initialize(Brain, NoBoard, nullptr);
+        Influence->OnPossessionChanged();
+        TestEqual(TEXT("Missing result blackboard scores zero"), Influence->GetValue(nullptr), 0.0f);
+        Influence->KeyNameForResult = NAME_None;
+        Influence->SearchCenterMode = ECenterMode::BlackboardKey;
+        TestEqual(TEXT("Missing center blackboard scores zero"), Influence->GetValue(nullptr), 0.0f);
+        Influence->SearchCenterMode = ECenterMode::ControlledActorLocation;
+        TestEqual(TEXT("No-output actor search works without blackboard"), Influence->GetValue(nullptr), 1.0f);
+        Influence->Initialize(Brain, nullptr, nullptr);
+        Influence->OnPossessionChanged();
+        TestEqual(TEXT("Missing actor scores zero"), Influence->GetValue(nullptr), 0.0f);
+    });
+
+    It("resolves the previous script paths for classes and enums", [this]()
+    {
+        TestEqual(TEXT("Legacy consideration class"),
+            FSoftObjectPath(TEXT("/Script/WFIntegrations.WFInfluenceMapConsideration")).TryLoad(),
+            static_cast<UObject*>(UWFInfluenceMapConsideration::StaticClass()));
+        TestEqual(TEXT("Legacy movement action class"),
+            FSoftObjectPath(TEXT("/Script/WFIntegrations.WFMoveToInfluenceMapValueAction")).TryLoad(),
+            static_cast<UObject*>(UWFMoveToInfluenceMapValueAction::StaticClass()));
+        TestEqual(TEXT("Legacy center mode enum"),
+            FSoftObjectPath(TEXT("/Script/WFIntegrations.ECenterMode")).TryLoad(),
+            static_cast<UObject*>(StaticEnum<ECenterMode>()));
+        TestEqual(TEXT("Legacy search mode enum"),
+            FSoftObjectPath(TEXT("/Script/WFIntegrations.EWFInfluenceMapSearchMode")).TryLoad(),
+            static_cast<UObject*>(StaticEnum<EWFInfluenceMapSearchMode>()));
     });
 
     It("selects unique highest and lowest cells and requests a complete path", [this]()

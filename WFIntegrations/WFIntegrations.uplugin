@@ -3,7 +3,7 @@
   "Version": 3,
   "VersionName": "3.5.0",
   "FriendlyName": "WF Integrations",
-  "Description": "Integrations of different Wise Feline products with each other",
+  "Description": "Smart Objects and Gameplay Ability System integrations for Wise Feline Utility AI",
   "Category": "Other",
   "CreatedBy": "NoOpArmy",
   "CreatedByURL": "https://nooparmygames.com",
@@ -43,12 +43,7 @@
     {
       "Name": "WiseFeline",
       "Enabled": true,
-      "MarketplaceURL": "https://www.fab.com/listings/3e2af863-d8f8-43c8-83e3-f888cf59357b"
-    },
-    {
-      "Name": "WiseFelineInfluenceMaps",
-      "Enabled": true,
-      "MarketplaceURL": "https://www.fab.com/listings/889ea19e-5903-4a98-9473-8fba954e0d3c"
+      "MarketplaceURL": "https://www.fab.com/listings/94f4a41c-6235-4fd7-ab47-321b49562994"
     },
     {
       "Name": "SmartObjects",

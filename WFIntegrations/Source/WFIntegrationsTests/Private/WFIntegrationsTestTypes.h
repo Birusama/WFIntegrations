@@ -4,7 +4,6 @@
 #include "AIController.h"
 #include "NavMesh/RecastNavMesh.h"
 #include "SmartObjectDefinition.h"
-#include "WFInfluenceMap.h"
 #include "WFIntegrationsTestTypes.generated.h"
 
 UCLASS(Transient, NotBlueprintable)
@@ -30,13 +29,4 @@ class AWFIntegrationTestController : public AAIController
 public:
     virtual void FindPathForMoveRequest(const FAIMoveRequest& MoveRequest, FPathFindingQuery& Query,
         FNavPathSharedPtr& OutPath) const override;
-};
-
-UCLASS(Transient, NotBlueprintable)
-class AWFIntegrationTestInfluenceMap : public AWFInfluenceMap
-{
-    GENERATED_BODY()
-public:
-    // This isolated test world does not initialize every actor for play.
-    void InitializeForTest() { PostInitializeComponents(); }
 };

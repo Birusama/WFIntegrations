@@ -3,6 +3,7 @@
 #include "AIController.h"
 #include "NavMesh/RecastNavMesh.h"
 #include "Navigation/PathFollowingComponent.h"
+#include "WFInfluenceMap.h"
 #include "WFInfluenceMoveTestTypes.generated.h"
 
 UCLASS(Transient, NotBlueprintable)
@@ -40,4 +41,13 @@ public:
     mutable bool bAllowedPartialPath = true;
     virtual void FindPathForMoveRequest(const FAIMoveRequest& MoveRequest, FPathFindingQuery& Query,
         FNavPathSharedPtr& OutPath) const override;
+};
+
+UCLASS(Transient, NotBlueprintable)
+class AWFIntegrationTestInfluenceMap : public AWFInfluenceMap
+{
+    GENERATED_BODY()
+public:
+    // This isolated test world does not initialize every actor for play.
+    void InitializeForTest() { PostInitializeComponents(); }
 };

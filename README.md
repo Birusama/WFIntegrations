@@ -1,15 +1,22 @@
-# WFIntegrations
+# Wise Feline integrations
 
-These are a set of actions and considerations which integrate [WiseFeline Lite](https://www.fab.com/listings/4d4e95e3-4693-4e30-96e8-d0a25c6098e6) and [Wise Feline Ultimate](https://www.fab.com/listings/94f4a41c-6235-4fd7-ab47-321b49562994) with other plugins and AI systems.
+This repository contains two free plugins for Wise Feline Utility AI. Use WFIntegrations
+for Smart Objects and the Gameplay Ability System (GAS). Add WFInfluenceMapsIntegration
+when your actions need to read a map or move to a location it selects. You can install
+either plugin on its own or use both in the same project.
 
-This repository holds the plugin source. Precompiled binaries are hosted separately so Blueprint-only
-projects without a C++ compiler installed can use the plugin too.
+Both plugins require [Wise Feline Utility AI Ultimate](https://www.fab.com/listings/94f4a41c-6235-4fd7-ab47-321b49562994)
+or [Wise Feline Utility AI Lite](https://www.fab.com/listings/4d4e95e3-4693-4e30-96e8-d0a25c6098e6).
+The influence-map plugin also requires [Wise Feline Influence Maps](https://www.fab.com/listings/de2fe0f1-e173-4646-b8c4-ebe724c41326).
 
 ## Downloads
 
-The WFIntegrations 3.5.0 builds require Wise Feline Utility AI 3.5.0 and
-Influence Maps 3.5.0. Choose the ZIP for your engine and Utility AI edition.
-Ultimate and Lite binaries cannot be interchanged.
+The 3.5.0 integration binaries are built against version 3.5.0 of the Fab dependencies.
+Choose the ZIP for your Utility AI edition and exact Unreal Engine version. The Win64
+builds include Editor, Development and Shipping build products and work in Blueprint-only
+projects. Compile the source against the matching dependencies for other target platforms.
+
+### WFIntegrations (Smart Objects and GAS)
 
 | Unreal Engine | Ultimate (Win64) | Lite (Win64) |
 | --- | --- | --- |
@@ -17,64 +24,41 @@ Ultimate and Lite binaries cannot be interchanged.
 | UE 5.7 | [wfint57350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfint57350.zip) | [wfintlite57350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfintlite57350.zip) |
 | UE 5.6 | [wfint56350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfint56350.zip) | [wfintlite56350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfintlite56350.zip) |
 
-Extract the ZIP into your project's `Plugins` folder so you have
-`Plugins/WFIntegrations`, then enable the plugin and restart Unreal.
-The Win64 ZIPs include Editor, Development and Shipping build products for
-Blueprint-only projects. For other platforms, compile the plugin from source
-against the matching dependencies.
+### WFInfluenceMapsIntegration (Influence Maps)
 
-See [what changed in 3.5.0](WFIntegrations/README.md#350).
+| Unreal Engine | Ultimate (Win64) | Lite (Win64) |
+| --- | --- | --- |
+| UE 5.8 | [wfimapint58350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfimapint58350.zip) | [wfimapintlite58350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfimapintlite58350.zip) |
+| UE 5.7 | [wfimapint57350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfimapint57350.zip) | [wfimapintlite57350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfimapintlite57350.zip) |
+| UE 5.6 | [wfimapint56350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfimapint56350.zip) | [wfimapintlite56350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfimapintlite56350.zip) |
 
-## Dependencies
+## Install
 
-WFIntegrations is a single module that hard-depends on all of the following - they must be installed
-and enabled for the plugin to load:
+1. Install and enable your edition of Wise Feline Utility AI. Enable Wise Feline Influence
+   Maps as well if you plan to use WFInfluenceMapsIntegration.
+2. For each ZIP you downloaded, create the matching folder under your project's
+   `Plugins` directory (`WFIntegrations` or `WFInfluenceMapsIntegration`). Extract the
+   ZIP contents directly into that folder. The descriptor should be at
+   `Plugins/WFIntegrations/WFIntegrations.uplugin` or
+   `Plugins/WFInfluenceMapsIntegration/WFInfluenceMapsIntegration.uplugin`, respectively.
+3. Enable WF Integrations, WF Influence Maps Integration, or both in the Unreal Plugins window
+   and restart the editor. WF Integrations also enables the Smart Objects, Gameplay Abilities
+   and Gameplay Behavior Smart Objects engine plugins.
 
-- [Wise Feline](https://www.fab.com/listings/4d4e95e3-4693-4e30-96e8-d0a25c6098e6) (Lite or Ultimate)
-- [Wise Feline Influence Maps](https://www.fab.com/listings/de2fe0f1-e173-4646-b8c4-ebe724c41326)
-- Smart Objects (engine plugin)
-- Gameplay Ability System / GAS (engine plugin)
-- Gameplay Behavior Smart Objects (engine plugin)
+To build from source, copy the corresponding plugin folders from this repository into
+your project's `Plugins` folder and build the project with its matching Fab dependencies.
 
-## What's included
+## Upgrade from the combined plugin
 
-### Gameplay Ability System (GAS)
+The new downloads keep version 3.5.0. Replace the whole `Plugins/WFIntegrations` folder with
+the new copy if you use its Smart Object or GAS classes. If you only use the influence-map
+classes, disable WF Integrations in your project and remove the old `WFIntegrations` folder.
+Install and enable `WFInfluenceMapsIntegration` before opening any assets that use
+`WFInfluenceMapConsideration` or `WFMoveToInfluenceMapValueAction`. Its Core Redirects
+resolve the old asset references. In C++ projects, add `WFInfluenceMapsIntegration` to the
+module dependencies for code that uses either class.
 
-- **Activate Ability** (action) - activates a Gameplay Ability by class on the controlled actor's AbilitySystemComponent, optionally staying active until the ability ends.
-- **Can Activate Ability** (consideration) - scores 1 when a Gameplay Ability by class can currently be activated (granted, off cooldown, cost/tag checks pass), 0 otherwise. Pair with Activate Ability so the brain only picks it when ready.
-- **Gameplay Attribute** (consideration) - scores a GAS attribute's current value, normalized to 0-1 either against a fixed max or against another attribute (e.g. Health / MaxHealth).
-- **Gameplay Tag** (consideration) - scores 1 when the AbilitySystemComponent owns the configured gameplay tag(s), matching any or all of them, optionally inverted (e.g. gate on "not stunned").
-
-### Smart Objects
-
-- **Smart Object** (consideration) - read-only check for whether a usable Smart Object is available nearby; can score by distance and can write the found slot's location to a blackboard key for a MoveTo action.
-- **Claim Smart Object** (action) - finds and reserves a Smart Object slot, storing the claim handle in a blackboard key.
-- **Has Claimed Smart Object** (consideration) - scores 1 when the blackboard holds a valid Smart Object claim, so other Smart Object actions/considerations can gate on it.
-- **Use Smart Object** (action) - the full reserve -> move -> occupy -> wait -> release lifecycle for a Smart Object, driven by the utility brain.
-- **Use GameplayBehavior Smart Object** (action) - claims a slot and runs the engine's `UAITask_UseGameplayBehaviorSmartObject` so the pawn moves to the slot and actually performs the object's GameplayBehavior (animation, montage, etc.).
-- **Release Smart Object** (action) - frees a held Smart Object claim.
-
-### Influence Maps
-
-- **Move to Influence Map Value** (action) - selects a destination from an influence map once, then follows a complete NavMesh path. [Setup and fallback behavior](WFIntegrations/README.md#move-to-an-influence-map-result).
-- **Influence Map** (consideration) - searches a Wise Feline Influence Map for a value (centered on the controlled actor or a blackboard location) and writes the result to a blackboard key.
-
-The `SearchMode` setting controls which cell is selected. `FirstMatch` keeps the previous behavior and is
-the default. `HighestValue` and `LowestValue` find the area's best value, choosing the cell nearest
-the search center when several cells share it. The selected value must still meet `SearchCondition`
-and `SearchValue`; if it does not, the consideration returns 0. These modes also work with interest
-and self templates.
-
-With Influence Maps 3.2.0, the result written to the blackboard is the cell center. Remove any
-half-cell offset you previously added to that result yourself.
-
-## Integrations in the main plugin
-
-Some of the integrations which don't require dependencies live in the main plugin.
-They include:
-
-- EQS
-- Behavior Trees
-- Perception System
-- Blackboards
-- Gameplay Tags
+- [WFIntegrations class list and release notes](WFIntegrations/README.md)
+- [WFInfluenceMapsIntegration setup example and release notes](WFInfluenceMapsIntegration/README.md)
+- [Wise Feline integrations guide](https://www.nooparmygames.com/WF-UtilityAI-Unreal/articles/integrations.html)
+- [Built-in Utility AI actions and considerations](https://www.nooparmygames.com/WF-UtilityAI-Unreal/articles/builtins.html)

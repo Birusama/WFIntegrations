@@ -31,7 +31,6 @@ public class WFIntegrations : ModuleRules
                 "GameplayAbilities",
                 "SmartObjectsModule",
                 "WiseFeline",
-                "WiseFelineInfluenceMaps",
 				// ... add other public dependencies that you statically link with here ...
 			}
             );

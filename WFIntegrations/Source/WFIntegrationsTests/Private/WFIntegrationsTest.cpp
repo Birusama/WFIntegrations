@@ -5,8 +5,6 @@
 #include "BuiltIn/WFTestConsideration.h"
 #include "WFClaimSmartObjectAction.h"
 #include "WFHasClaimedSmartObjectConsideration.h"
-#include "WFInfluenceMapConsideration.h"
-#include "WFInfluenceMapsSubsystem.h"
 #include "WFReleaseSmartObjectAction.h"
 #include "WFSmartObjectConsideration.h"
 #include "WFUseSmartObjectAction.h"
@@ -17,7 +15,6 @@
 #include "SmartObjectBlueprintFunctionLibrary.h"
 #include "SmartObjectSubsystem.h"
 #include "Engine/World.h"
-#include "Engine/GameInstance.h"
 #include "GameFramework/Character.h"
 #include "Misc/AutomationTest.h"
 #include "Navigation/PathFollowingComponent.h"
@@ -53,13 +50,6 @@ BEGIN_DEFINE_SPEC(FWFIntegrationsSpec, "AI.WiseFeline.Integrations.BlackboardOwn
     {
         const auto* Property = FindFProperty<FObjectPropertyBase>(Object->GetClass(), Name);
         return Property ? Property->GetObjectPropertyValue_InContainer(Object) : nullptr;
-    }
-
-    void SetCached(UObject* Object, UObject* Value, const FName Name)
-    {
-        auto* Property = FindFProperty<FObjectPropertyBase>(Object->GetClass(), Name);
-        check(Property);
-        Property->SetObjectPropertyValue_InContainer(Object, Value);
     }
 
     FSmartObjectClaimHandle ReadClaim(UBlackboardComponent* Board, FName Key = TEXT("Claim"))
@@ -107,11 +97,9 @@ BEGIN_DEFINE_SPEC(FWFIntegrationsSpec, "AI.WiseFeline.Integrations.BlackboardOwn
         MakeUse();
         auto* Available = NewObject<UWFSmartObjectConsideration>(Brain);
         auto* HasClaim = NewObject<UWFHasClaimedSmartObjectConsideration>(Brain);
-        auto* Influence = NewObject<UWFInfluenceMapConsideration>(Brain);
         Brain->AddConsideration(Use, Available);
         Brain->AddConsideration(Use, HasClaim);
-        Brain->AddConsideration(Use, Influence);
-        return {Claim, Release, Use, Available, HasClaim, Influence};
+        return {Claim, Release, Use, Available, HasClaim};
     }
 
 END_DEFINE_SPEC(FWFIntegrationsSpec)
@@ -183,7 +171,7 @@ void FWFIntegrationsSpec::Define()
         World = nullptr;
     });
 
-    It("discovers controller blackboards and refreshes all six instances when the pawn changes", [this]()
+    It("discovers controller blackboards and refreshes all five instances when the pawn changes", [this]()
     {
         if (!bSetupReady) return;
         const auto Readers = MakeReaders();
@@ -238,7 +226,7 @@ void FWFIntegrationsSpec::Define()
         TestEqual(TEXT("Slot location reached controller blackboard"), Blackboard->GetValueAsVector(TEXT("Result")), FVector(500, 0, 0));
     });
 
-    It("clears all six caches on a null ownership refresh and tolerates missing owners", [this]()
+    It("clears all five caches on a null ownership refresh and tolerates missing owners", [this]()
     {
         if (!bSetupReady) return;
         for (UObject* Reader : MakeReaders())
@@ -563,41 +551,6 @@ void FWFIntegrationsSpec::Define()
         Use->Finished();
         TestTrue(TEXT("New external move still active"), Path->GetStatus() != EPathFollowingStatus::Idle);
         TestTrue(TEXT("New request preserved"), Path->GetCurrentRequestId() == ExternalID);
-    });
-
-    It("scores influence searches safely with missing owners or blackboards", [this]()
-    {
-        if (!bSetupReady) return;
-        auto* Influence = NewObject<UWFInfluenceMapConsideration>(Brain);
-        Influence->Initialize(Brain, Pawn, Controller);
-        Influence->OnBeginPlay();
-        auto* GameInstance = NewObject<UGameInstance>();
-        auto* Maps = NewObject<UWFInfluenceMapsSubsystem>(GameInstance);
-        auto* Map = World->SpawnActor<AWFIntegrationTestInfluenceMap>();
-        Map->Width = 4;
-        Map->Height = 4;
-        Map->InitializeForTest();
-        Map->MapName = TEXT("Test");
-        Maps->AddMap(Map);
-        Influence->MapName = Map->MapName;
-        Influence->SearchCondition = ESearchCondition::Equal;
-        Influence->SearchValue = 0;
-        Influence->SearchRadius = 1;
-        Influence->SearchMode = EWFInfluenceMapSearchMode::HighestValue;
-        SetCached(Influence, Maps, TEXT("Subsystem"));
-        Influence->KeyNameForResult = TEXT("Result");
-        TestEqual(TEXT("Controller blackboard receives search"), Influence->GetValue(nullptr), 1.0f);
-        TestTrue(TEXT("Result was published"), Blackboard->IsVectorValueSet(TEXT("Result")));
-        AActor* NoBoard = World->SpawnActor<AActor>();
-        Influence->Initialize(Brain, NoBoard, nullptr);
-        TestEqual(TEXT("Missing result blackboard scores zero"), Influence->GetValue(nullptr), 0.0f);
-        Influence->KeyNameForResult = NAME_None;
-        Influence->SearchCenterMode = ECenterMode::BlackboardKey;
-        TestEqual(TEXT("Missing center blackboard scores zero"), Influence->GetValue(nullptr), 0.0f);
-        Influence->SearchCenterMode = ECenterMode::ControlledActorLocation;
-        TestEqual(TEXT("No-output actor search works without blackboard"), Influence->GetValue(nullptr), 1.0f);
-        Influence->Initialize(Brain, nullptr, nullptr);
-        TestEqual(TEXT("Missing actor scores zero"), Influence->GetValue(nullptr), 0.0f);
     });
 }
 #endif

@@ -8,7 +8,7 @@ public class WFIntegrationsTests : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PrivateDependencyModuleNames.AddRange(new[] {
             "Core", "CoreUObject", "Engine", "AIModule", "NavigationSystem", "GameplayTags",
-            "SmartObjectsModule", "WiseFeline", "WiseFelineInfluenceMaps", "WFIntegrations",
+            "SmartObjectsModule", "WiseFeline", "WFIntegrations",
             "GameplayTasks", "GameplayAbilities", "GameplayBehaviorsModule", "GameplayBehaviorSmartObjectsModule"
         });
     }

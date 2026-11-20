@@ -1,0 +1,54 @@
+{
+  "FileVersion": 3,
+  "Version": 3,
+  "VersionName": "3.5.0",
+  "FriendlyName": "WF Influence Maps Integration",
+  "Description": "Influence Maps actions and considerations for Wise Feline Utility AI",
+  "Category": "Other",
+  "CreatedBy": "NoOpArmy",
+  "CreatedByURL": "https://nooparmygames.com",
+  "DocsURL": "https://nooparmygames.com/WF-UtilityAI-Unreal",
+  "MarketplaceURL": "",
+  "SupportURL": "https://nooparmygames.com",
+  "EngineVersion": "5.8.0",
+  "CanContainContent": false,
+  "Installed": true,
+  "Modules": [
+    {
+      "Name": "WFInfluenceMapsIntegrationTests",
+      "Type": "Editor",
+      "LoadingPhase": "PostEngineInit",
+      "PlatformAllowList": [
+        "Win64",
+        "Linux",
+        "Mac"
+      ]
+    },
+    {
+      "Name": "WFInfluenceMapsIntegration",
+      "Type": "Runtime",
+      "LoadingPhase": "Default",
+      "PlatformAllowList": [
+        "Win64",
+        "Linux",
+        "Mac",
+        "Android",
+        "IOS"
+      ]
+    }
+  ],
+  "IsBetaVersion": false,
+  "IsExperimentalVersion": false,
+  "Plugins": [
+    {
+      "Name": "WiseFeline",
+      "Enabled": true,
+      "MarketplaceURL": "https://www.fab.com/listings/94f4a41c-6235-4fd7-ab47-321b49562994"
+    },
+    {
+      "Name": "WiseFelineInfluenceMaps",
+      "Enabled": true,
+      "MarketplaceURL": "https://www.fab.com/listings/de2fe0f1-e173-4646-b8c4-ebe724c41326"
+    }
+  ]
+}

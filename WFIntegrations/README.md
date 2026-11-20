@@ -1,16 +1,15 @@
 # WFIntegrations
 
-WFIntegrations connects Wise Feline Utility AI to Smart Objects, the Gameplay Ability System,
-and Wise Feline Influence Maps. It works with Lite and Ultimate.
-
-The precompiled Windows packages for version 3.5.0 require Wise Feline Utility AI 3.5.0
-and Wise Feline Influence Maps 3.5.0. Install Influence Maps even if you only
-use the Smart Object or GAS classes: the integration module depends on all three systems.
-
-Choose the package for your Utility AI edition (Ultimate or Lite) and exact Unreal Engine version.
-The precompiled Ultimate and Lite packages cannot be interchanged.
+WFIntegrations adds Smart Object and Gameplay Ability System (GAS) actions and considerations
+to Wise Feline Utility AI. For actions and considerations that read influence maps, install
+`WFInfluenceMapsIntegration` from the [same GitHub repository](https://github.com/nooparmygames/WFIntegrations#downloads).
 
 ## Downloads
+
+The WFIntegrations 3.5.0 binaries require Wise Feline Utility AI 3.5.0 (Ultimate or Lite).
+Choose the ZIP for your Utility AI edition and exact Unreal Engine version. The Win64 builds
+include Editor, Development and Shipping build products and work in Blueprint-only projects.
+Compile the source against the matching dependencies for other target platforms.
 
 | Unreal Engine | Ultimate (Win64) | Lite (Win64) |
 | --- | --- | --- |
@@ -18,58 +17,41 @@ The precompiled Ultimate and Lite packages cannot be interchanged.
 | UE 5.7 | [wfint57350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfint57350.zip) | [wfintlite57350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfintlite57350.zip) |
 | UE 5.6 | [wfint56350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfint56350.zip) | [wfintlite56350.zip](https://downloads.nooparmygames.com/releases/3.5.0/integrations/wfintlite56350.zip) |
 
-Put the plugin in your project's
-`Plugins/WFIntegrations` folder, enable it, and restart the editor. Unreal also enables the
-required Smart Objects, Gameplay Abilities and Gameplay Behavior Smart Objects engine plugins.
-Precompiled Windows packages work in Blueprint-only projects. Other target platforms require
-compiling the source for that platform.
+Create a `Plugins/WFIntegrations` folder under your project and extract the ZIP contents
+directly into it. The descriptor should be at `Plugins/WFIntegrations/WFIntegrations.uplugin`.
+Enable WF Integrations in the Unreal Plugins window and restart the editor. Unreal also
+enables the Smart Objects, Gameplay Abilities and Gameplay Behavior Smart Objects engine plugins.
 
-The [integrations guide](https://www.nooparmygames.com/WF-UtilityAI-Unreal/articles/integrations.html)
-explains the individual actions and considerations.
+## What's included
 
-## Move to an influence-map result
+### Gameplay Ability System (GAS)
 
-Add `WFMoveToInfluenceMapValueAction` to a behavior when an agent should move to a location
-chosen from an influence map. For example, set `MapName` to `Danger`, `SearchMode` to
-`LowestValue`, `SearchCondition` to `LessOrEqual`, and `SearchValue` to `0.2`. With
-`SearchRadius` set to `10`, the action searches a square extending ten cells from the agent
-in each direction. It chooses the lowest cell in that area and only proceeds if its value
-is at most 0.2. Equal extrema use the map's closest-to-center tie breaking.
+- **Activate Ability** (action) - activates a Gameplay Ability by class on the controlled actor's AbilitySystemComponent, optionally staying active until the ability ends.
+- **Can Activate Ability** (consideration) - scores 1 when a Gameplay Ability by class can currently be activated (granted, off cooldown, cost/tag checks pass), 0 otherwise. Pair with Activate Ability so the brain only picks it when ready.
+- **Gameplay Attribute** (consideration) - scores a GAS attribute's current value, normalized to 0-1 either against a fixed max or against another attribute (e.g. Health / MaxHealth).
+- **Gameplay Tag** (consideration) - scores 1 when the AbilitySystemComponent owns the configured gameplay tag(s), matching any or all of them, optionally inverted (e.g. gate on "not stunned").
 
-By default the action selects once when activated and keeps that destination until the move ends.
-Changing map values during movement does not restart the request. You can use a Vector
-blackboard key as the search center, and enable interest/self templates to modify the
-values used by the search.
+### Smart Objects
 
-In 3.5.0, enable
-`bReplanWhileMoving` to reconsider a Highest or Lowest destination on a timer.
-The default one-shot behavior is unchanged. Replanning rescans the current and candidate
-cells using the same field. It keeps a valid current request unless the candidate clears
-the score and displacement gates and a complete path is available. An ineligible current
-cell is abandoned if no replacement works. Leave replanning off for First Match.
+- **Smart Object** (consideration) - read-only check for whether a usable Smart Object is available nearby; can score by distance and can write the found slot's location to a blackboard key for a MoveTo action.
+- **Claim Smart Object** (action) - finds and reserves a Smart Object slot, storing the claim handle in a blackboard key.
+- **Has Claimed Smart Object** (consideration) - scores 1 when the blackboard holds a valid Smart Object claim, so other Smart Object actions/considerations can gate on it.
+- **Use Smart Object** (action) - the full reserve -> move -> occupy -> wait -> release lifecycle for a Smart Object, driven by the utility brain.
+- **Use GameplayBehavior Smart Object** (action) - claims a slot and runs the engine's `UAITask_UseGameplayBehaviorSmartObject` so the pawn moves to the slot and actually performs the object's GameplayBehavior (animation, montage, etc.).
+- **Release Smart Object** (action) - frees a held Smart Object claim.
 
-Set `bRecordStableQueries` to inspect the recorded decision in the editor's Influence Map
-Inspector. The record explains which cell the query chose; it does not indicate that
-navigation accepted that cell. Replanning and its query records are not in the 1.1.0 binaries.
-
-The chosen cell must project onto navigation without moving into a different cell, and the
-controller must find a complete path. If the cell cannot be reached, the action finishes;
-it does not keep trying neighboring cells. Give the behavior a fallback action for this case.
-`bHasDestination` means projection succeeded, while `bMoveSucceeded` reports successful arrival.
-Both reset at the next activation. `AcceptanceRadius` and `bIncludeAgentRadius` control how
-close path following must get, so arrival can stop short of the exact cell center.
-
-Influence values choose the destination. Movement uses ordinary NavMesh path costs, so a path
-to a low-danger cell can still cross dangerous cells. A sample that promises safe routes needs
-an additional routing strategy and must check the path itself.
+The [Living Village guide](https://nooparmygames.com/WF-UtilityAI-Unreal/articles/living-village.html)
+shows how villagers use WFIntegrations to claim and use Smart Objects.
 
 ## 3.5.0
 
-- Opt into replanning on the influence-map move action to change goals when the score and
-  displacement gates pass and a complete replacement path is available. One-shot moves are
-  still the default. Use Record Stable Queries to inspect a replan in the Influence Map Inspector.
+- The Smart Object and GAS module no longer needs Influence Maps. Install
+  `WFInfluenceMapsIntegration` as well if your project uses either influence-map class
+  from the earlier combined build.
+- Replace the whole `WFIntegrations` folder when upgrading so the old source,
+  configuration and binaries are cleared together.
 
-## 1.1.0
+## 1.1.0 (before the split)
 
 - Smart Object searches now use the action's `ClaimPriority`. Set the same priority on
   `WFSmartObjectConsideration` so availability scoring matches the action. Higher priority

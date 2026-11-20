@@ -36,7 +36,7 @@ enum class EWFInfluenceMapSearchMode : uint8
  * Searches the influence map for a value and if successful, puts the result in a blackboard key
  */
 UCLASS()
-class WFINTEGRATIONS_API UWFInfluenceMapConsideration : public UWFConsideration
+class WFINFLUENCEMAPSINTEGRATION_API UWFInfluenceMapConsideration : public UWFConsideration
 {
 
 	GENERATED_BODY()
